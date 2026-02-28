@@ -1,0 +1,101 @@
+https://infosecwriteups.com/the-ultimate-red-team-playbook-20-attack-techniques-that-will-make-you-a-better-defender-be5a11ac2585
+https://www.offsec.com/blog/red-team-exercise/
+https://academy.tcm-sec.com/p/learn-penetration-testing-free
+https://www.hackthebox.com/blog/active-directory-misconfigurations
+https://www.dionach.com/breaking-into-the-cloud-red-team-tactics-for-aws-compromise/
+https://docs.aws.amazon.com/guardduty/latest/ug/compromised-ec2.html
+https://medium.com/@alirezamokhtari82/red-team-operations-in-aws-cloud-49da591db144
+https://www.youtube.com/watch?v=3zQpKSnMFio
+https://github.com/paulveillard/cybersecurity-red-team
+https://practical365.com/defending-the-kingdom-hardening-domain-controllers-against-modern-ransomware-campaigns-2025/#:~:text=Some%20considerations%20for%20increasing%20security,such%20as%20Enrollee%20Supplies%20Subject
+https://www.portnox.com/cybersecurity-101/cyber-threats/what-is-polymorphic-malware/
+https://medium.com/@scottbolen/polymorphic-ransomware-2-0-a6c5cf232057
+https://zeronetworks.com/blog/10-common-lateral-movement-techniques-how-to-stop-them
+https://github.com/Orange-Cyberdefense/GOAD
+https://blueteamlabs.online/
+https://cyberranges.com/free-access/
+https://www.rangeforce.com/
+https://www.apprenticeship.gov/apprenticeship-job-finder
+https://github.com/harsh-bothra/learn365/blob/main/days/day38.md
+https://www.blackhillsinfosec.com/red-teaming-microsoft-part-1-active-directory-leaks-via-azure/
+https://medium.com/@snorey77/exploring-my-cybersecurity-homelab-with-atomic-red-team-part-1-c65753b85a2b
+https://www.blackhillsinfosec.com/red-teaming-microsoft-part-1-active-directory-leaks-via-azure/
+https://github.com/Purp1eW0lf/Blue-Team-Notes
+https://github.com/fulco/BlueLinuxBastion
+https://redcanary.com/blog/threat-detection/its-all-fun-and-games-until-ransomware-deletes-the-shadow-copies/
+https://attack.mitre.org/techniques/T1485/#:~:text=Adversaries%20may%20destroy%20data%20and,recoverable%20by%20proper%20forensic%20methodology
+https://github.com/A-poc/RedTeam-Tools
+https://github.com/A-poc/BlueTeam-Tools
+https://www.hackthebox.com/blue-teams
+https://www.hackingarticles.in/incident-response-windows-cheatsheet/
+https://gist.github.com/csdy/62549dc2839360644aa2cdee4739bb33
+https://codelivly.com/the-ultimate-cheat-sheet-for-windows-command-line/
+https://www.nationalcyberwatch.org/wp-content/uploads/2016/03/NCC_Press_How_To_Prepare_For_the_CCDC-1.pdf
+https://medium.com/@wenray/threat-hunting-elastic-elk-stack-a1ccf3cd8013
+https://www.winterknight.net/how-to-win-ccdc-overview/
+https://www.uninets.com/blog/palo-alto-set-management-ip-cli#:~:text=To%20configure%20an%20IP%20address,changes%20to%20apply%20the%20configuration
+https://signoz.io/blog/elk-alternative-open-source/
+https://www.elastic.co/docs/reference/integrations/panw
+https://community.splunk.com/t5/Splunk-Search/Is-there-anyway-to-push-data-from-Elasticsearch-or-Logstash-to/m-p/222092#:~:text=Just%20add%20this%20to%20/SplunkForwarderHome,var/log/elasticsearch_deprecation.log
+https://owasp.org/www-project-top-ten/
+https://github.com/BYU-CCDC/public-ccdc-resources/blob/main/splunk/splunk.sh
+https://support.securityblue.team/hc/en-gb/articles/11316274536476-Our-Free-Courses
+https://tryhackme.com/resources/blog/free_path
+https://www.youtube.com/watch?v=kkxx_gmmJHU
+https://www.youtube.com/watch?v=0eHIAELFthg
+https://www.pluralsight.com/?clickid=Cj0KCQiAm9fLBhCQARIsAJoNOct_bztrH_lvRcMXKZPWDXPLrWaKK6sUYF-frew7MTjIatfsLsAmaI4aAiRREALw_wcB&utm_source=google&utm_medium=paid-search&utm_campaign=brs-na-all-con-pur-gle-paid_search-evg-kwd-ps_plus&utm_term=pluralsight%20training&utm_content=free-trial&gad_source=1&gad_campaignid=22198080858&gbraid=0AAAAADmVFQYPvOBzgqr9NhDA8QZWMmIOE&gclid=Cj0KCQiAm9fLBhCQARIsAJoNOct_bztrH_lvRcMXKZPWDXPLrWaKK6sUYF-frew7MTjIatfsLsAmaI4aAiRREALw_wcB
+https://portswigger.net/web-security
+https://www.techaddressed.com/tutorials/using-pi-hole-local-dns/
+https://clark.center/home
+https://www.caecommunity.org/
+https://gist.github.com/alexiasa/fba4466849fde5b9ec3dd3cd7d1b3e9f
+https://hackersploit.org/blue-team-tutorials/
+https://www.cdw.com/content/cdw/en/brand/paloalto.html?cm_ven=acquirgy&cm_cat=google&cm_pla=S3+Palo+Alto+Networks&cm_ite=Threat+Intel+&+Consulting+B&ef_id=CjwKCAiAj8LLBhAkEiwAJjbY7_D8rTJT54PlHSbasgHkoH8umyj-9p6G3k6r1N4naDq4LhSeaK3GQhoC7S4QAvD_BwE:G:s&s_kwcid=AL!4223!3!630102692041!b!!g!!palo%20alto%20training%20courses!897725246!128015837497&gad_source=1&gad_campaignid=897725246&gbraid=0AAAAADqLdeLNVwTsJ6MEzO1hA9LwAqfT0&gclid=CjwKCAiAj8LLBhAkEiwAJjbY7_D8rTJT54PlHSbasgHkoH8umyj-9p6G3k6r1N4naDq4LhSeaK3GQhoC7S4QAvD_BwE
+https://www.paloaltonetworks.com/cyberpedia/firewall-best-practices
+https://www.cybrary.it/practice-lab/hardening-windows
+https://www.pluralsight.com/paths/palo-alto-firewalls-for-network-protection
+https://www.paloaltonetworks.com/vm-series-trial
+https://tryhackme.com/room/dvwa
+
+I found several red teamers at recent CCDC mentioned
+Here are a few:https://www.crai.com/our-people/david-cowen/
+David Cowen | Forensic Services | Charles River Associates
+David Cowen is a vice president in CRA's Forensic Services Practice, experienced in digital forensics, information security, and cyber incident response.
+Image
+https://alexlevinson.wordpress.com/
+Alex Levinson
+Alex Levinson
+It's been a while (ok too long) since I took the time to talk about CCDC, but after getting back in person for the 2022 National Collegiate Cyber Defense Competition, it seemed timely. This past Thursday, Friday, and Saturday, NCCDC resumed in person competition, returning to its roots in San Antonio. In some ways, it was the same old NCCDC, but...
+Image
+Scale security engineers: https://scale.com/
+Scale AI
+Reliable AI Systems for the World's Most Important Decisions | Scal...
+Scale delivers proven data, evaluations, and outcomes to AI labs, governments, and the Fortune 500.
+Reliable AI Systems for the World's Most Important Decisions | Scal...
+I found this data from a blog of a 2024 CCDC nationals team member winner here: https://jakegines.in/blog/2024/ccdc
+Image
+One highlight: 
+Each team is allowed to prepare scripts to be publicized and used during the competition. I prepared to fight tooth and nail to maintain access to our Linux systems: I wrote an ICMP Backdoor, a LKM Rootkit, a sophisticated honeypot, and various other tools to ensure we never lost access to our boxes. I figured if we lost access to machines hosting the firewall or EXSI (our network virtualiztion software), it's just game over for us. I even included Diamorphine in our tools repo. I will be real, going into the competition I was expecting the absolute worst.
+
+My team designated me to manage the network firewall(s), and in competition I ended up managing a Palo Alto firewall and a Cisco firewall simultaneously. This was a bit unexpected: I thought I'd be put on a few Linux machines, but the competition network had a surprisingly few number of Linux boxes. Nevertheless, the dual firewall management proved to be extraordinarily difficult. My entire team was routed through the firewall, and so mistakes on my end could mean my teammates would be sitting idle until I fixed my mistakes. And boy let me tell you: I made so many mistakes. The competition had a few Palo Alto Networks and Cisco staff on-site to help with issues during the competition, and I was constantly running down the halls to the organizers' room to ask them questions. By the end of the 16 hour competition I had entirely segmented the network, instituted all kinds of specialized rules, and blocked hundreds of IPs. I easily combed through hundreds of thousands of network logs. Words cannot describe how draining this was.
+He was able to build a honeypotb here: https://github.com/JakeGinesin/tunnelbees
+GitHub
+GitHub - JakeGinesin/tunnelbees: SSH honeypot that can securely let...
+SSH honeypot that can securely let a client through via a zero-knowledge handshake - JakeGinesin/tunnelbees
+SSH honeypot that can securely let a client through via a zero-knowledge handshake - JakeGinesin/tunnelbees
+David Cowen | Forensic Services | Charles River Associates
+David Cowen is a vice president in CRA's Forensic Services Practice, experienced in digital forensics, information security, and cyber incident response.
+Image
+Alex Levinson
+Alex Levinson
+It's been a while (ok too long) since I took the time to talk about CCDC, but after getting back in person for the 2022 National Collegiate Cyber Defense Competition, it seemed timely. This past Thursday, Friday, and Saturday, NCCDC resumed in person competition, returning to its roots in San Antonio. In some ways, it was the same old NCCDC, but...
+Image
+Scale AI
+Reliable AI Systems for the World's Most Important Decisions | Scal...
+Scale delivers proven data, evaluations, and outcomes to AI labs, governments, and the Fortune 500.
+Reliable AI Systems for the World's Most Important Decisions | Scal...
+Image
+GitHub
+GitHub - JakeGinesin/tunnelbees: SSH honeypot that can securely let...
+SSH honeypot that can securely let a client through via a zero-knowledge handshake - JakeGinesin/tunnelbees
+SSH honeypot that can securely let a client through via a zero-knowledge handshake - JakeGinesin/tunnelbees

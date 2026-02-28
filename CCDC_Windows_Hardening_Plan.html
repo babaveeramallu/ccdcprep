@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCDC 2026 — Windows Hardening & Detection Tool Plan</title>
+<style>
+  :root {
+    --navy: #0f1923;
+    --accent: #00c9a7;
+    --accent2: #e94560;
+    --accent3: #457b9d;
+    --card: #162636;
+    --card2: #1e3045;
+    --text: #cdd6dd;
+    --muted: #7a8fa3;
+    --warn: #f4a261;
+    --crit: #e76f51;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 0;
+  }
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0a1520 0%, #162636 60%, #0f2233 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 56px 32px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,201,167,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(69,123,157,0.06) 0%, transparent 60%);
+  }
+  .hero h1 {
+    position: relative;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero .sub {
+    position: relative;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 680px;
+    margin-left: auto; margin-right: auto;
+  }
+  .badge-row {
+    position: relative;
+    margin-top: 24px;
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--card);
+    border: 1px solid rgba(0,201,167,0.25);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 48px 28px; }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 22px;
+    margin-top: 48px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .phase-circle {
+    min-width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem;
+    color: #fff;
+  }
+  .phase-circle.p0 { background: var(--accent2); }
+  .phase-circle.p1 { background: var(--accent); color: var(--navy); }
+  .phase-circle.p2 { background: var(--accent3); }
+  .phase-circle.p3 { background: var(--warn); color: var(--navy); }
+  .phase-circle.p4 { background: var(--crit); }
+  .section-header h2 {
+    font-size: 1.45rem;
+    color: #fff;
+    font-weight: 700;
+  }
+  .section-header h2 small {
+    display: block;
+    font-weight: 400;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* ── INTRO / CONTEXT BOX ── */
+  .context-box {
+    background: var(--card);
+    border: 1px solid rgba(69,123,157,0.3);
+    border-left: 4px solid var(--accent3);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+  }
+  .context-box h3 { color: var(--accent3); font-size: 0.95rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.6px; }
+  .context-box p, .context-box li { font-size: 0.9rem; color: var(--text); }
+  .context-box ul { margin: 6px 0 0 18px; }
+  .context-box li { margin-bottom: 4px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: rgba(0,201,167,0.3); }
+  .card-title {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card-title h3 { font-size: 1.05rem; color: #fff; }
+  .card-title .tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tag.first { background: rgba(233,69,96,0.18); color: var(--accent2); }
+  .tag.high  { background: rgba(244,162,97,0.18); color: var(--warn); }
+  .tag.med   { background: rgba(69,123,157,0.25); color: var(--accent3); }
+  .tag.low   { background: rgba(0,201,167,0.15); color: var(--accent); }
+
+  .card p, .card li { font-size: 0.88rem; color: var(--text); }
+  .card ul { margin: 6px 0 0 18px; }
+  .card li { margin-bottom: 3px; }
+  .card .code-line {
+    font-family: 'Consolas', 'Fira Code', monospace;
+    background: rgba(0,0,0,0.35);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--accent);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* ── TOPOLOGY TABLE ── */
+  .topo-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    font-size: 0.87rem;
+  }
+  .topo-table th {
+    background: var(--card2);
+    color: var(--accent);
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid rgba(0,201,167,0.25);
+  }
+  .topo-table td {
+    background: var(--card);
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: var(--text);
+  }
+  .topo-table tr:last-child td { border-bottom: none; }
+  .topo-table .hl { color: #fff; font-weight: 600; }
+  .topo-table .win { color: var(--warn); font-weight: 600; }
+
+  /* ── STEP LIST ── */
+  .step-list { list-style: none; margin-top: 10px; }
+  .step-list li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .step-list li::before {
+    content: attr(data-n);
+    position: absolute;
+    left: 0; top: 1px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--card2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; margin-top: 10px; }
+  .checklist li {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.87rem;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist .cb {
+    min-width: 18px; height: 18px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ── ARCHITECTURE DIAGRAM (text-based) ── */
+  .arch-box {
+    background: #0a1520;
+    border: 1px solid rgba(69,123,157,0.35);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+    font-family: 'Consolas', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .arch-box .g { color: var(--accent); }
+  .arch-box .b { color: var(--accent3); }
+  .arch-box .r { color: var(--accent2); }
+  .arch-box .w { color: var(--warn); }
+
+  /* ── WARNING BANNER ── */
+  .warn-banner {
+    background: rgba(233,69,96,0.12);
+    border: 1px solid rgba(233,69,96,0.35);
+    border-left: 4px solid var(--accent2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+  .warn-banner h4 { color: var(--accent2); font-size: 0.88rem; margin-bottom: 4px; }
+  .warn-banner p { font-size: 0.85rem; color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 20px 28px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 20px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 40px 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ HERO ═══════════════════════════════════════════ -->
+<div class="hero">
+  <h1>🛡️ CCDC 2026 — <span>Windows Hardening & Detection</span><br/>Custom Tool Blueprint</h1>
+  <p class="sub">A phased build plan for a single PowerShell-based tool that hardens AD/DNS, Web, FTP, and Workstation systems — then monitors and detects threats in real time during competition.</p>
+  <div class="badge-row">
+    <div class="badge">Windows Server 2019</div>
+    <div class="badge">Windows Server 2022</div>
+    <div class="badge">Windows 11</div>
+    <div class="badge">Active Directory</div>
+    <div class="badge">PowerShell</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ BODY ═══════════════════════════════════════════ -->
+<div class="container">
+
+  <!-- ── YOUR WINDOWS ATTACK SURFACE ── -->
+  <div class="context-box">
+    <h3>📌 Your Windows Attack Surface (from Topology)</h3>
+    <p>Based on the CCDC network diagram, these are the four Windows systems you own. Everything in this plan targets these machines specifically.</p>
+  </div>
+
+  <table class="topo-table">
+    <thead>
+      <tr>
+        <th>Machine</th>
+        <th>OS</th>
+        <th>Role / Services</th>
+        <th>Network Segment</th>
+        <th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="hl">AD / DNS Server</td>
+        <td class="win">Windows Server 2019</td>
+        <td>Active Directory, DNS, DHCP, Auth</td>
+        <td>Cisco FTD side</td>
+        <td style="color:var(--accent2);font-weight:700">🔴 CRITICAL</td>
+      </tr>
+      <tr>
+        <td class="hl">Web Server</td>
+        <td class="win">Windows Server 2019</td>
+        <td>IIS / HTTP(S), possibly SMTP/POP3</td>
+        <td>Cisco FTD side</td>
+        <td style="color:var(--warn);font-weight:700">🟠 HIGH</td>
+      </tr>
+      <tr>
+        <td class="hl">FTP Server</td>
+        <td class="win">Windows Server 2022</td>
+        <td>FTP / SFTP file transfer</td>
+        <td>Cisco FTD side</td>
+        <td style="color:var(--warn);font-weight:700">🟠 HIGH</td>
+      </tr>
+      <tr>
+        <td class="hl">Workstation</td>
+        <td class="win">Windows 11</td>
+        <td>User desktop, Cisco FTD GUI access</td>
+        <td>Cisco FTD side</td>
+        <td style="color:var(--accent3);font-weight:700">🔵 MEDIUM</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warn-banner">
+    <h4>⚠️ CCDC Rules You Must Respect</h4>
+    <p>Do <strong>not</strong> scan or probe other teams' networks. Do <strong>not</strong> block the scoring engine (it checks HTTP, HTTPS, SMTP, POP3, DNS externally). Maintain ICMP on all machines. If you change user-level passwords, notify the White Team. Communicate password changes for scored accounts. Never re-task the workstation.</p>
+  </div>
+
+  <!-- ═══ PHASE 0 ═══ -->
+  <div class="section-header">
+    <div class="phase-circle p0">0</div>
+    <h2>Immediate Triage — First 15 Minutes<small>Before you touch anything, know what you have</small></h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>Reconnaissance & Inventory</h3><span class="tag first">Do This First</span></div>
+    <p>Your tool should include a <strong>discovery module</strong> that runs before any hardening. This maps reality vs. expectation and finds things the Red Team may have already changed.</p>
+    <ol class="step-list">
+      <li data-n="1"><strong>Enumerate all running services</strong> on each Windows box — compare against expected (IIS, DNS, FTPD, AD). Flag anything unexpected.</li>
+      <li data-n="2"><strong>Dump all local and domain accounts</strong> — note any accounts you didn't create. Check for new admin-level accounts (classic Red Team move).</li>
+      <li data-n="3"><strong>Capture current firewall rules</strong> (Windows Firewall) on each machine. Save as your baseline.</li>
+      <li data-n="4"><strong>Snapshot open ports and listening sockets</strong> with <code>netstat -ano</code> or <code>ss</code> equivalent. Anything not in the expected list is a flag.</li>
+      <li data-n="5"><strong>Check scheduled tasks</strong> — Red Teams love planting persistence here. Dump and review all tasks.</li>
+      <li data-n="6"><strong>Verify Group Policy</strong> — export current GPOs and review for tampering.</li>
+    </ol>
+    <div class="code-line">
+# Quick discovery one-liner (run on each server)
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 30
+Get-Service | Where-Object {$_.Status -eq 'Running'}
+Get-LocalUser
+Get-ScheduledTask | Where-Object {$_.State -eq 'Ready'}
+netstat -ano
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 1 ═══ -->
+  <div class="section-header">
+    <div class="phase-circle p1">1</div>
+    <h2>Hardening Module<small>Lock down every Windows system before the Red Team gets deep</small></h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>1A — Active Directory & DNS Server (Highest Value Target)</h3><span class="tag first">Critical</span></div>
+    <p>The AD server is the crown jewel. If the Red Team owns AD, they own everything. Harden this first and hardest.</p>
+    <ul>
+      <li><strong>Rename & disable the default Administrator account.</strong> Create a new admin account with a non-obvious name.</li>
+      <li><strong>Enforce strong password policies</strong> — minimum 12 chars, complexity required, lockout after 5 bad attempts.</li>
+      <li><strong>Disable SMBv1</strong> — this is the #1 lateral movement enabler (EternalBlue, WannaCry lineage).</li>
+      <li><strong>Disable LLMNR and NBT-NS</strong> — prevents credential capture via poisoning attacks.</li>
+      <li><strong>Enable PowerShell Constrained Language Mode</strong> on non-admin accounts — limits attacker scripting.</li>
+      <li><strong>Restrict Remote Desktop</strong> — only allow from known admin IPs or disable entirely if not needed for scoring.</li>
+      <li><strong>Harden DNS</strong> — disable zone transfers to unknown IPs, enable DNSSEC if possible, rate-limit queries.</li>
+      <li><strong>Audit Group Policy and AD replication</strong> — turn on detailed AD audit logging.</li>
+      <li><strong>Disable unnecessary services</strong> — Windows Remote Management if not needed, Print Spooler, etc.</li>
+    </ul>
+    <div class="code-line">
+# Disable SMBv1
+Set-SmbServerConfiguration -EnableSMB1Protocol $false
+# Disable LLMNR
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DNSClient" -Name "EnableMulticastNameResolution" -Value 0
+# Password policy
+net accounts /minpwlen:12 /lockoutpolicies:5 /lockoutduration:30 /lockoutwindow:30
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>1B — Web Server (IIS Hardening)</h3><span class="tag high">High</span></div>
+    <p>This serves HTTP/HTTPS that the scoring engine checks. Harden without breaking it.</p>
+    <ul>
+      <li><strong>Remove default IIS pages</strong> — replace with the expected content only. No directory listing.</li>
+      <li><strong>Disable WebDAV</strong> — allows file upload attacks if enabled.</li>
+      <li><strong>Force HTTPS</strong> — set up redirect from HTTP→HTTPS, use a valid or self-signed cert.</li>
+      <li><strong>Restrict request size and timeout</strong> — prevents DoS / buffer overflow via HTTP.</li>
+      <li><strong>Remove unnecessary IIS modules</strong> — ISAPI, CGI if unused.</li>
+      <li><strong>Disable SMBv1</strong> same as AD server.</li>
+      <li><strong>Bind IIS to specific IP/port only</strong> — don't leave it listening on 0.0.0.0 if avoidable.</li>
+      <li><strong>If SMTP/POP3 is here</strong> — harden the mail service, disable open relay, restrict authenticated send.</li>
+    </ul>
+    <div class="code-line">
+# Remove WebDAV module
+appcmd delete module /name:WebDAVModule
+# Disable directory listing
+Set-WebConfigurationProperty -Filter "system.web/compilation" -Name "debug" -Value $false
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>1C — FTP Server (Windows Server 2022)</h3><span class="tag high">High</span></div>
+    <p>FTP is notoriously weak. Assume the Red Team knows this.</p>
+    <ul>
+      <li><strong>Disable anonymous FTP login</strong> — if scoring doesn't require it.</li>
+      <li><strong>Use FTPS (FTP over SSL)</strong> — encrypt the channel.</li>
+      <li><strong>Restrict FTP to specific user accounts</strong> with minimal permissions.</li>
+      <li><strong>Limit the FTP root directory</strong> — chroot users so they can't traverse the filesystem.</li>
+      <li><strong>Disable SMBv1</strong> — same as every other box.</li>
+      <li><strong>Whitelist source IPs</strong> allowed to connect, if topology permits.</li>
+      <li><strong>Enable FTP logging</strong> — you need the trail for incident reports.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>1D — Windows 11 Workstation</h3><span class="tag med">Medium</span></div>
+    <p>Your management station for the Cisco FTD GUI. Protect it from being used as a pivot point.</p>
+    <ul>
+      <li><strong>Enable Windows Defender</strong> — real-time protection on, block at first sight enabled.</li>
+      <li><strong>Disable PowerShell remoting</strong> — unless you need it for management.</li>
+      <li><strong>Disable SMBv1.</strong></li>
+      <li><strong>Restrict RDP access.</strong></li>
+      <li><strong>Enable Windows Firewall</strong> — block all inbound except what you explicitly need.</li>
+      <li><strong>Turn on Windows Event Logging</strong> to max detail for all categories.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>1E — Cross-System: Living-Off-The-Land Defense</h3><span class="tag high">High</span></div>
+    <p>Per the MITRE eBook and lateral movement doc: adversaries abuse built-in tools (PowerShell, WMI, PsExec, RMM tools). Block or constrain these.</p>
+    <ul>
+      <li><strong>Constrain PowerShell</strong> — enable <code>Constrained Language Mode</code> for non-admin users. Enable <code>Script Block Logging</code> and <code>Transcription Logging</code> on all machines.</li>
+      <li><strong>Disable WMI remoting</strong> on servers where it's not required.</li>
+      <li><strong>Block or alert on PsExec, WMIC, csc.exe</strong> if not operationally needed.</li>
+      <li><strong>Monitor and restrict Remote Scheduled Tasks</strong> — a major lateral movement technique.</li>
+      <li><strong>Disable Windows Remote Shell (WinRM)</strong> if not required for your workflow.</li>
+    </ul>
+    <div class="code-line">
+# Enable PowerShell Script Block Logging
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell" -Name "EnableScriptBlockLogging" -Value 1
+# Enable Transcription Logging
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell" -Name "EnableTranscription" -Value 1
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 2 ═══ -->
+  <div class="section-header">
+    <div class="phase-circle p2">2</div>
+    <h2>Monitoring & Logging Module<small>You can't defend what you can't see</small></h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>2A — Centralize Windows Event Logs</h3><span class="tag high">High</span></div>
+    <p>Your tool should <strong>collect and parse</strong> Windows Event Logs from all four machines in real time. This is your single pane of glass.</p>
+    <ul>
+      <li><strong>Enable and max-out logging</strong> on Security, System, Application, PowerShell, and Sysmon event logs on every machine.</li>
+      <li><strong>Install Sysmon</strong> (if allowed / pre-installed) — it provides process creation, network connection, file hashing events that standard Windows logging misses entirely.</li>
+      <li><strong>Forward logs</strong> — either use Windows Event Forwarding (WEF) to the AD server, or have your tool poll each machine's event log via <code>Get-WinEvent</code>.</li>
+      <li><strong>Feed into Splunk</strong> — Splunk is on the Palo Alto side of the network, but if you can get logs there, it massively boosts your detection. Use a Universal Forwarder agent.</li>
+    </ul>
+    <div class="code-line">
+# Pull security events from a remote machine (run from management workstation)
+Invoke-Command -ComputerName "AD-Server" -ScriptBlock {
+    Get-WinEvent -FilterHashTable @{LogName='Security'; StartTime=(Get-Date).AddMinutes(-5)} |
+    Select-Object TimeCreated, Id, Message
+}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>2B — Key Events to Watch (Event IDs)</h3><span class="tag med">Reference</span></div>
+    <p>Hardcode these into your detection module. These are the exact events Red Teams trigger.</p>
+    <table class="topo-table" style="margin-top:12px;margin-bottom:0;">
+      <thead><tr><th>Event ID</th><th>Meaning</th><th>Why It Matters</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--accent2);font-weight:700">4624</td><td>Successful Logon</td><td>Track who is logging in where & when</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4625</td><td>Failed Logon</td><td>Brute force detection</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4634</td><td>Logoff</td><td>Session tracking</td></tr>
+        <tr><td style="color:var(--warn);font-weight:700">4648</td><td>Explicit Credential Logon</td><td>Pass-the-hash / pass-the-ticket</td></tr>
+        <tr><td style="color:var(--warn);font-weight:700">4672</td><td>Special Privilege Logon</td><td>Admin access — should be rare</td></tr>
+        <tr><td style="color:var(--warn);font-weight:700">4697</td><td>Service Installed</td><td>Red Teams install backdoor services</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4698</td><td>Scheduled Task Created</td><td>Persistence mechanism</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4702</td><td>Scheduled Task Modified</td><td>Tampered existing task</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4720</td><td>User Account Created</td><td>New accounts = likely attacker</td></tr>
+        <tr><td style="color:var(--accent2);font-weight:700">4732</td><td>Account Added to Security Group</td><td>Privilege escalation</td></tr>
+        <tr><td style="color:var(--warn);font-weight:700">7045</td><td>New Service Installed</td><td>System log — service-based persistence</td></tr>
+        <tr><td style="color:var(--accent3);font-weight:700">1102</td><td>Audit Log Cleared</td><td>Red Team covering tracks</td></tr>
+        <tr><td style="color:var(--accent3);font-weight:700">1149</td><td>RDP Session Logon</td><td>Remote access attempt</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>2C — Network Traffic Monitoring</h3><span class="tag med">Medium</span></div>
+    <p>Per the lateral movement doc: <em>"network traffic analysis tools to monitor traffic on the same VLAN or subnet can help identify lateral movement."</em></p>
+    <ul>
+      <li>Your tool should run a lightweight <strong>packet capture</strong> using <code>netsh trace</code> on each Windows box — captures to a file for analysis.</li>
+      <li><strong>Alert on</strong>: new outbound connections to unexpected IPs, traffic on non-standard ports, DNS queries to non-internal resolvers (C2 exfiltration).</li>
+      <li><strong>Log all SMB connections</strong> — lateral movement almost always uses SMB.</li>
+    </ul>
+    <div class="code-line">
+# Start a network trace (runs in background, stop with "netsh trace stop")
+netsh trace start capture=yes filemode=single overwrite=yes maxfilesize=500
+    </div>
+  </div>
+
+  <!-- ═══ PHASE 3 ═══ -->
+  <div class="section-header">
+    <div class="phase-circle p3">3</div>
+    <h2>Detection & Alert Module<small>Turn logs into actionable alerts</small></h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>3A — Identity & Credential Abuse Detection</h3><span class="tag first">Critical</span></div>
+    <p>The MITRE eBook says it clearly: <em>"Attackers no longer need to break in — they log in."</em> Identity abuse is the core of modern attacks. Your detection module must catch this.</p>
+    <ul>
+      <li><strong>Baseline normal logon patterns</strong> — which accounts log in to which machines, at what times. Any deviation is an alert.</li>
+      <li><strong>Alert on logons from unexpected source IPs</strong> — if a domain account suddenly authenticates from an IP that isn't a known workstation, that's a flag.</li>
+      <li><strong>Detect MFA bypass patterns</strong> — unusual MFA enrollment changes (Event 4624 with logon type 3 from unusual source).</li>
+      <li><strong>Alert on new accounts or group membership changes</strong> — Events 4720, 4732.</li>
+      <li><strong>Detect Pass-the-Hash</strong> — look for Event 4624 logon type 3 (network) with NTLM auth from an account that doesn't normally do network logons.</li>
+      <li><strong>Detect Golden Ticket / Kerberoasting</strong> — anomalous Kerberos activity, service account logons from odd IPs.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>3B — Lateral Movement Detection</h3><span class="tag first">Critical</span></div>
+    <p>From your reference material: lateral movement detection requires behavioral baselines + real-time anomaly checks.</p>
+    <ul>
+      <li><strong>Alert on sequential access to multiple systems</strong> — if one account hits 3+ machines in under 5 minutes, that's lateral movement.</li>
+      <li><strong>Monitor SMB connections between your servers</strong> — servers shouldn't be connecting to each other via SMB unless there's a known reason.</li>
+      <li><strong>Watch for PsExec-style execution</strong> — remote process creation via SMB (Event 4697 on remote machine shortly after 4624).</li>
+      <li><strong>Detect scheduled task creation on remote machines</strong> — Events 4698/4702 correlated with a logon from another host.</li>
+      <li><strong>Flag any WMI remote execution</strong> — a common stealth lateral movement technique.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>3C — Persistence Detection</h3><span class="tag high">High</span></div>
+    <p>Red Teams leave backdoors. Your tool must find them.</p>
+    <ul>
+      <li><strong>Continuously scan scheduled tasks</strong> — compare against your Phase 0 baseline. Any new task = alert.</li>
+      <li><strong>Monitor new services</strong> — Event 7045. Any new service is suspicious.</li>
+      <li><strong>Watch startup locations</strong> — Registry Run keys, Startup folder, WMI event subscriptions.</li>
+      <li><strong>Monitor DLL locations</strong> — watch for new DLLs in system directories (DLL hijacking / side-loading).</li>
+      <li><strong>Check for new admin shares or hidden shares</strong> — <code>net share</code> to list, alert on anything unexpected.</li>
+    </ul>
+    <div class="code-line">
+# Baseline and diff scheduled tasks
+Get-ScheduledTask | Select-Object TaskName, TaskPath, Actions, Triggers | Export-Csv "C:\Baseline\tasks_$(Get-Date -Format HHmmss).csv"
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>3D — Deception / Honeypot Layer</h3><span class="tag med">Medium</span></div>
+    <p>From the lateral movement strategies doc: <em>"deception technologies can lure threat actors into revealing their presence."</em></p>
+    <ul>
+      <li><strong>Create a honeypot user account</strong> — a domain account that should <em>never</em> be used. Any logon attempt = instant Red Team detection + points for your IR report.</li>
+      <li><strong>Create a fake admin share</strong> — a share that looks appealing (e.g., <code>C$_backup</code>) but is actually monitored. Any access = alert.</li>
+      <li><strong>Plant a canary file</strong> — a file on the desktop or a share that should never be accessed or moved. Monitor for access via auditing.</li>
+    </ul>
+  </div>
+
+  <!-- ═══ PHASE 4 ═══ -->
+  <div class="section-header">
+    <div class="phase-circle p4">4</div>
+    <h2>Incident Response Module<small>When you catch them — document it fast for points</small></h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>4A — Auto-Generate Incident Reports</h3><span class="tag first">Points on the Line</span></div>
+    <p>10–20% of your CCDC score comes from <strong>IR reports</strong>. They must include: source/dest IPs, timestamps, what was affected, and a remediation plan. Your tool should capture this automatically.</p>
+    <ul>
+      <li>When any detection fires, the tool should <strong>auto-capture</strong>: timestamp, event details, source IP, destination, affected account/system.</li>
+      <li><strong>Template an IR report</strong> you can fill in quickly: What happened → What was affected → Timeline → Remediation steps taken.</li>
+      <li>Export as <strong>PDF</strong> (the NISE platform requires PDF submissions).</li>
+      <li><strong>Be specific</strong> — vague reports score zero. Exact event IDs, IPs, and timestamps score high.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><h3>4B — Automated Response Actions</h3><span class="tag high">High</span></div>
+    <p>Per the MITRE eBook: response must be fast — "reducing time from detection to resolution to seconds."</p>
+    <ul>
+      <li><strong>Auto-disable compromised accounts</strong> — if a honeypot account is used or an account shows Pass-the-Hash behavior, disable it immediately.</li>
+      <li><strong>Auto-kill suspicious processes</strong> — if a process matches a known-bad signature or behaves anomalously, terminate it and log the action.</li>
+      <li><strong>Auto-block IPs</strong> — if an external or internal IP triggers multiple alerts, add a Windows Firewall block rule automatically.</li>
+      <li><strong>Auto-remove rogue scheduled tasks and services</strong> — if a new one is detected post-baseline, delete it and alert.</li>
+    </ul>
+    <div class="code-line">
+# Auto-disable a compromised user account
+Disable-ADUser -Identity "SuspiciousUser"
+# Auto-block an IP via Windows Firewall
+netsh advfirewall firewall add rule name="BLOCK_ROGUE" dir=in action=block remoteip=10.0.0.99
+    </div>
+  </div>
+
+  <!-- ═══ ARCHITECTURE SUMMARY ═══ -->
+  <div class="divider"></div>
+  <div class="section-header" style="margin-top:0;">
+    <div class="phase-circle p1" style="background:var(--accent3);">⚙</div>
+    <h2>Tool Architecture — How It All Fits Together<small>The modules your custom tool needs</small></h2>
+  </div>
+
+  <div class="arch-box">
+<span class="g">┌─────────────────────────────────────────────────────────────────┐</span>
+<span class="g">│          CCDC WINDOWS HARDENING & DETECTION TOOL                │</span>
+<span class="g">└───────────┬────────────┬────────────┬────────────┬─────────────┘</span>
+            │            │            │            │
+<span class="b">┌───────────▼──┐  ┌───────▼────┐  ┌───────▼────┐  ┌──────▼──────┐</span>
+<span class="b">│  MODULE 0    │  │  MODULE 1  │  │  MODULE 2  │  │  MODULE 3   │</span>
+<span class="b">│  Discovery   │  │ Hardening  │  │ Monitoring │  │  Detection  │</span>
+<span class="b">│              │  │            │  │            │  │             │</span>
+<span class="b">│ • Inventory  │  │ • AD/DNS   │  │ • EventLog │  │ • Cred Abuse│</span>
+<span class="b">│ • Baseline   │  │ • IIS      │  │ • Sysmon   │  │ • Lat.Move  │</span>
+<span class="b">│ • Port Scan  │  │ • FTP      │  │ • NetTrace │  │ • Persist   │</span>
+<span class="b">│ • Account    │  │ • LotL     │  │ • Forward  │  │ • Honeypot  │</span>
+<span class="b">└──────────────┘  └────────────┘  └────────────┘  └─────────────┘</span>
+                                                          │
+                                                <span class="r">┌─────────▼──────┐</span>
+                                                <span class="r">│   MODULE 4     │</span>
+                                                <span class="r">│   IR &amp; Response│</span>
+                                                <span class="r">│                │</span>
+                                                <span class="r">│ • Auto Report  │</span>
+                                                <span class="r">│ • Auto Kill    │</span>
+                                                <span class="r">│ • Auto Block   │</span>
+                                                <span class="r">│ • Auto Disable │</span>
+                                                <span class="r">└────────────────┘</span>
+  </div>
+
+  <!-- ═══ QUICK-REF CHECKLIST ═══ -->
+  <div class="section-header" style="margin-top:0;">
+    <div class="phase-circle p1" style="background:var(--accent);color:var(--navy);">✓</div>
+    <h2>Competition Day Checklist<small>Run through this mentally as your tool executes</small></h2>
+  </div>
+
+  <div class="card">
+    <ul class="checklist">
+      <li><div class="cb"></div><strong>Phase 0 ran:</strong> inventory captured, baseline saved for all 4 Windows machines</li>
+      <li><div class="cb"></div><strong>SMBv1 disabled</strong> on AD/DNS, Web, FTP, and Workstation</li>
+      <li><div class="cb"></div><strong>LLMNR / NBT-NS disabled</strong> on all machines</li>
+      <li><div class="cb"></div><strong>PowerShell logging enabled</strong> (Script Block + Transcription) everywhere</li>
+      <li><div class="cb"></div><strong>Sysmon running</strong> on all Windows machines</li>
+      <li><div class="cb"></div><strong>IIS hardened:</strong> no directory listing, WebDAV off, HTTPS enforced</li>
+      <li><div class="cb"></div><strong>FTP hardened:</strong> anonymous off, FTPS on, chrooted</li>
+      <li><div class="cb"></div><strong>AD hardened:</strong> password policy set, default admin renamed, unnecessary services off</li>
+      <li><div class="cb"></div><strong>Windows Defender active</strong> on workstation</li>
+      <li><div class="cb"></div><strong>Honeypot account created</strong> — will alert on any logon</li>
+      <li><div class="cb"></div><strong>Canary file planted</strong> — auditing enabled on it</li>
+      <li><div class="cb"></div><strong>Detection module running:</strong> watching Event IDs, lateral movement, persistence</li>
+      <li><div class="cb"></div><strong>Splunk forwarder active</strong> (if accessible) — logs flowing</li>
+      <li><div class="cb"></div><strong>IR report template ready</strong> — can fill and export PDF in under 2 minutes</li>
+      <li><div class="cb"></div><strong>Scoring services verified:</strong> HTTP, HTTPS, SMTP, POP3, DNS all responding correctly</li>
+    </ul>
+  </div>
+
+</div><!-- /container -->
+
+<footer>
+  CCDC 2026 Windows Hardening Plan &mdash; Built from MWCCDC Team Packet, MITRE ATT&amp;CK 2025 Evaluations, and lateral movement detection strategies &mdash; For competition use only
+</footer>
+
+</body>
+</html>
